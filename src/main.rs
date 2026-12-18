@@ -16,47 +16,118 @@ fn render_grid(grid: &[Vec<char>]) {
     }
 }
 
-fn find_player(grid: &[Vec<char>]) -> (usize, usize) {
+fn find_player(grid: &[Vec<char>]) -> Option<(usize, usize)> {
     for i in 0..grid.len() {
         for j in 0..grid[i].len() {
             if grid[i][j] == '@' {
-                return (i, j);
+                return Some((i, j));
             }
         }
     }
-    return (0, 0);
+    None
+}
+
+fn increment_moves(game: &mut Game) {
+    game.moves += 1;
+}
+
+enum Direction {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+fn direction_offset(direction: Direction) -> (isize, isize) {
+    match direction {
+        Direction::Up => (-1,0),
+        Direction::Down => (1,0),
+        Direction::Left => (0,-1),
+        Direction::Right => (0,1),
+    }
+}
+
+fn move_player(game: &mut Game, direction: Direction) {
+    // extract the currect cooedinates
+    let (row, col) = game.player_pos;
+    // Obtain direction offsets
+    let (dr, dc) = direction_offset(direction);
+    // Calculation of new coordinates
+    let new_row = row as isize + dr;
+    let new_col = col as isize + dc;
+    // boundary condition
+    if new_row < 0 || new_col < 0 {
+        return;
+    }
+
+    let new_row = new_row as usize;  // variable shadowing
+    let new_col = new_col as usize;
+
+    if new_row >= game.grid.len() || new_col >= game.grid[new_row].len() {
+        return;
+    }
+
+    // if destination is empty?
+    if game.grid[new_row][new_col] == ' ' {
+        game.grid[row][col] = ' ';
+        game.grid[new_row][new_col] = '@';
+        game.player_pos = (new_row, new_col);
+        increment_moves(game);
+    }
+}
+
+struct Game {
+    level: u32,
+    moves: u32,
+    completed: bool,
+    grid: Vec<Vec<char>>,
+    player_pos: (usize, usize),
 }
 
 fn main() {
+    let map: [&str; 5] = ["######", "#    #", "# @$ #", "#  . #", "######"];
+
+    let grid = create_grid(&map);
+
+    let player_pos = match find_player(&grid) {
+        Some(pos) => pos,
+        None => {
+            println!("Error: Player not found!");
+            return;
+        }
+    };
+
+    let mut game = Game {
+        level: 1,
+        moves: 0,
+        completed: false,
+        grid,
+        player_pos,
+    };
+
     let developer: &str = "Zed";
-    let level: u32 = 1;
-    let mut moves: u32 = 0;
-    let completed: bool = false;
 
     println!("====================");
     println!("   SOKOBAN          ");
     println!("====================");
     println!("Developer: {developer}");
-    println!("Level: {level}");
-    println!("Moves: {moves}");
-    println!("Completed: {completed}");
+    println!("Level: {}", game.level);
+    println!("Moves: {}", game.moves);
+    println!("Completed: {}", game.completed);
     println!("====================");
 
-    for _ in 0..3 {
-        println!("Player moved!");
-        moves += 1;
-    }
+    println!("moves before: {}", game.moves);
 
-    let map: [&str; 5] = ["######", "#    #", "# @$ #", "#  . #", "######"];
+    render_grid(&game.grid);
 
-    let grid = create_grid(&map);
-    render_grid(&grid);
+    let offset = direction_offset(Direction::Up);
+    println!("Offset: {:?}", offset);
+    move_player(&mut game, Direction::Up);
+    render_grid(&game.grid);
 
-    let player_pos = find_player(&grid);
+    println!("Player position: {:?}", game.player_pos); //debug specifier used to display the tuple directly
 
-    println!("Player position: {:?}", player_pos); //debug specifier used to display the tuple directly
-
-    println!("Total moves: {moves}");
+    println!("Total moves after: {}", game.moves);
     println!("====================");
 }
 
@@ -66,3 +137,6 @@ fn main() {
 
 // use &mut a if you want the permission to modify too
 // for read only functions we use grid: &[Vec<char>]
+// - Some(T) represents an existing value.
+// - None represents the absence of a value.
+// - T represents the type of value being stored.
