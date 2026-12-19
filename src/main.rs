@@ -40,10 +40,10 @@ enum Direction {
 
 fn direction_offset(direction: Direction) -> (isize, isize) {
     match direction {
-        Direction::Up => (-1,0),
-        Direction::Down => (1,0),
-        Direction::Left => (0,-1),
-        Direction::Right => (0,1),
+        Direction::Up => (-1, 0),
+        Direction::Down => (1, 0),
+        Direction::Left => (0, -1),
+        Direction::Right => (0, 1),
     }
 }
 
@@ -60,7 +60,7 @@ fn move_player(game: &mut Game, direction: Direction) {
         return;
     }
 
-    let new_row = new_row as usize;  // variable shadowing
+    let new_row = new_row as usize; // variable shadowing
     let new_col = new_col as usize;
 
     if new_row >= game.grid.len() || new_col >= game.grid[new_row].len() {
@@ -76,6 +76,16 @@ fn move_player(game: &mut Game, direction: Direction) {
     }
 }
 
+fn parse_direction(command: &str) -> Option<Direction> {
+    match command {
+        "w" | "W" => Some(Direction::Up),
+        "a" | "A" => Some(Direction::Left),
+        "s" | "S" => Some(Direction::Down),
+        "d" | "D" => Some(Direction::Right),
+        _ => None,
+    }
+}
+
 struct Game {
     level: u32,
     moves: u32,
@@ -83,6 +93,8 @@ struct Game {
     grid: Vec<Vec<char>>,
     player_pos: (usize, usize),
 }
+
+use std::io;
 
 fn main() {
     let map: [&str; 5] = ["######", "#    #", "# @$ #", "#  . #", "######"];
@@ -115,20 +127,52 @@ fn main() {
     println!("Moves: {}", game.moves);
     println!("Completed: {}", game.completed);
     println!("====================");
+    
+    loop {
 
-    println!("moves before: {}", game.moves);
+        println!("moves before: {}", game.moves);
 
-    render_grid(&game.grid);
+        render_grid(&game.grid);
 
-    let offset = direction_offset(Direction::Up);
-    println!("Offset: {:?}", offset);
-    move_player(&mut game, Direction::Up);
-    render_grid(&game.grid);
+        // taking an input, read_line returns a Result enum with ok and error..
+        println!("Type the movement command (WASD): ");
+        let mut input = String::new();
+        let bytes_read = io::stdin()
+            .read_line(&mut input)
+            .expect("Failed to read input");
 
-    println!("Player position: {:?}", game.player_pos); //debug specifier used to display the tuple directly
+        if bytes_read == 0 {
+            println!("End of input. Goodbye!");
+            break;
+        }
 
-    println!("Total moves after: {}", game.moves);
-    println!("====================");
+        let command = input.trim();
+        
+        if command.to_ascii_lowercase() == "q" {
+            println!("Goodbye!");
+            break;
+        }
+
+        println!("You entered: {:?}", command);
+
+        match parse_direction(command) {
+            Some(direction) => {
+                move_player(&mut game, direction);
+            }
+            None => {
+                println!("Invalid Command");
+            }
+        }
+
+        // let offset = direction_offset(Direction::Up);
+        // println!("Offset: {:?}", offset);
+        // move_player(&mut game, Direction::Up);
+
+        println!("Player position: {:?}", game.player_pos); //debug specifier used to display the tuple directly
+
+        println!("Total moves after: {}", game.moves);
+        println!("====================");
+    }
 }
 
 // Ownership and Borrowing
