@@ -183,23 +183,9 @@ fn main() {
             }
         }
 
-        // let offset = direction_offset(Direction::Up);
-        // println!("Offset: {:?}", offset);
-        // move_player(&mut game, Direction::Up);
-
         println!("Player position: {:?}", game.player_pos); //debug specifier used to display the tuple directly
 
         println!("Total moves after: {}", game.moves);
         println!("====================");
     }
 }
-
-// Ownership and Borrowing
-// let a = something then b = a means that b has the ownership now and we can't access a now
-// use b = &a now it is borrowing we can still access a
-
-// use &mut a if you want the permission to modify too
-// for read only functions we use grid: &[Vec<char>]
-// - Some(T) represents an existing value.
-// - None represents the absence of a value.
-// - T represents the type of value being stored.
