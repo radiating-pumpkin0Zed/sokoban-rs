@@ -68,30 +68,40 @@ fn move_player(game: &mut Game, direction: Direction) {
     }
 
     // if destination is empty?
-    if game.grid[new_row][new_col] == ' ' {
-        game.grid[row][col] = ' ';
-        game.grid[new_row][new_col] = '@';
+    if game.grid[new_row][new_col] == ' ' || game.grid[new_row][new_col] == '.' {
+        game.grid[row][col] = if game.grid[row][col] == '+' {'.'}
+                              else {' '};
+        game.grid[new_row][new_col] = if game.grid[new_row][new_col] == ' ' {'@'}
+                                      else {'+'};
         game.player_pos = (new_row, new_col);
         increment_moves(game);
     }
 
-    else if game.grid[new_row][new_col] == '$' {
-
-        let (box_new_row, box_new_col) = (new_row as isize + dr, new_col as isize + dc);
-
-        if box_new_row < 0 || box_new_col < 0 { return; }
-
-        let (box_row, box_col) = (box_new_row as usize, box_new_col as usize); 
-
+    
+    else if game.grid[new_row][new_col] == '$' || game.grid[new_row][new_col] == '*' {
+        
+        let (box_row, box_col) = (new_row as isize + dr, new_col as isize + dc);
+        
+        if box_row < 0 || box_col < 0 { return; }
+        
+        let (box_row, box_col) = (box_row as usize, box_col as usize); 
+        
         if box_row >= game.grid.len() || box_col >= game.grid[box_row].len() { return; }
 
-        if game.grid[box_row][box_col] == ' ' {
-            game.grid[row][col] = ' ';
-            game.grid[new_row][new_col] = '@';
-            game.grid[box_row][box_col] = '$';
-            game.player_pos = (new_row, new_col);
-            increment_moves(game);
-        }
+        let destination = game.grid[box_row][box_col];
+        if destination != ' ' && destination != '.' { return; }
+
+        game.grid[row][col] = 
+            if game.grid[row][col] == '+' {'.'} else {' '};
+        
+        game.grid[new_row][new_col] = 
+            if game.grid[new_row][new_col] == '*' {'+'} else {'@'};
+            
+        game.grid[box_row][box_col] = 
+            if destination == '.' {'*'} else {'$'};
+            
+        game.player_pos = (new_row, new_col);
+        increment_moves(game);
     }
 }
 
