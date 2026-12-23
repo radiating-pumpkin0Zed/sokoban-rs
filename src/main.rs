@@ -19,7 +19,7 @@ fn render_grid(grid: &[Vec<char>]) {
 fn find_player(grid: &[Vec<char>]) -> Option<(usize, usize)> {
     for i in 0..grid.len() {
         for j in 0..grid[i].len() {
-            if grid[i][j] == '@' {
+            if grid[i][j] == '@' || grid[i][j] == '+' {
                 return Some((i, j));
             }
         }
@@ -115,6 +115,17 @@ fn parse_direction(command: &str) -> Option<Direction> {
     }
 }
 
+fn check_victory(grid: &[Vec<char>]) -> bool {
+    let mut star_count : u32 = 0;
+    for row in 0..grid.len() {
+        for col in 0..grid[row].len() {
+            if grid[row][col] == '$' || grid[row][col] == '.'|| grid[row][col] == '+' {return false;}
+            else if grid[row][col] == '*' {star_count += 1;}
+        }
+    }
+    star_count >= 1
+}
+
 struct Game {
     level: u32,
     moves: u32,
@@ -193,9 +204,20 @@ fn main() {
             }
         }
 
-        println!("Player position: {:?}", game.player_pos); //debug specifier used to display the tuple directly
+        println!("Player position: {:?}", game.player_pos); //debug specifier used to display the tuple/grid directly
 
         println!("Total moves after: {}", game.moves);
+
+        game.completed = check_victory(&game.grid);
+        
+        if game.completed {
+            render_grid(&game.grid);
+            println!("Hooray you won the game, hell yeah in {} moves", game.moves);
+            println!("Congratulations, {developer}");
+            println!("LEVEL COMPLETE");
+            break;
+        }
+
         println!("====================");
     }
 }
