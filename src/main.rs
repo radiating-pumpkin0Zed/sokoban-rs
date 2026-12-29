@@ -1,6 +1,6 @@
-fn create_grid(map: &[&str]) -> Vec<Vec<char>> {
+fn create_grid(levels: &[&str]) -> Vec<Vec<char>> {
     let mut grid: Vec<Vec<char>> = Vec::new();
-    for row in map {
+    for row in levels {
         let cells: Vec<char> = row.chars().collect();
         grid.push(cells);
     }
@@ -137,9 +137,13 @@ struct Game {
 use std::io;
 
 fn main() {
-    let map: [&str; 5] = ["######", "#    #", "# @$ #", "#  . #", "######"];
+    let levels: &[&[&str]] = &[
+        &["######", "#    #", "# @$ #", "#  . #", "######"],
+        &["########", "#  ##  #", "# @  $ #", "#  .   #", "########"],
+        &["##########", "##  ##   #", "#  #@  $ #", "#  #  .  #", "##########"],
+    ];      // nested slices  
 
-    let grid = create_grid(&map);
+    let grid = create_grid(levels[2]);
 
     let player_pos = match find_player(&grid) {
         Some(pos) => pos,
