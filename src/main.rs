@@ -69,37 +69,42 @@ fn move_player(game: &mut Game, direction: Direction) {
 
     // if destination is empty?
     if game.grid[new_row][new_col] == ' ' || game.grid[new_row][new_col] == '.' {
-        game.grid[row][col] = if game.grid[row][col] == '+' {'.'}
-                              else {' '};
-        game.grid[new_row][new_col] = if game.grid[new_row][new_col] == ' ' {'@'}
-                                      else {'+'};
+        game.grid[row][col] = if game.grid[row][col] == '+' { '.' } else { ' ' };
+        game.grid[new_row][new_col] = if game.grid[new_row][new_col] == ' ' {
+            '@'
+        } else {
+            '+'
+        };
         game.player_pos = (new_row, new_col);
         increment_moves(game);
-    }
-
-    
-    else if game.grid[new_row][new_col] == '$' || game.grid[new_row][new_col] == '*' {
-        
+    } else if game.grid[new_row][new_col] == '$' || game.grid[new_row][new_col] == '*' {
         let (box_row, box_col) = (new_row as isize + dr, new_col as isize + dc);
-        
-        if box_row < 0 || box_col < 0 { return; }
-        
-        let (box_row, box_col) = (box_row as usize, box_col as usize); 
-        
-        if box_row >= game.grid.len() || box_col >= game.grid[box_row].len() { return; }
+
+        if box_row < 0 || box_col < 0 {
+            return;
+        }
+
+        let (box_row, box_col) = (box_row as usize, box_col as usize);
+
+        if box_row >= game.grid.len() || box_col >= game.grid[box_row].len() {
+            return;
+        }
 
         let destination = game.grid[box_row][box_col];
-        if destination != ' ' && destination != '.' { return; }
+        if destination != ' ' && destination != '.' {
+            return;
+        }
 
-        game.grid[row][col] = 
-            if game.grid[row][col] == '+' {'.'} else {' '};
-        
-        game.grid[new_row][new_col] = 
-            if game.grid[new_row][new_col] == '*' {'+'} else {'@'};
-            
-        game.grid[box_row][box_col] = 
-            if destination == '.' {'*'} else {'$'};
-            
+        game.grid[row][col] = if game.grid[row][col] == '+' { '.' } else { ' ' };
+
+        game.grid[new_row][new_col] = if game.grid[new_row][new_col] == '*' {
+            '+'
+        } else {
+            '@'
+        };
+
+        game.grid[box_row][box_col] = if destination == '.' { '*' } else { '$' };
+
         game.player_pos = (new_row, new_col);
         increment_moves(game);
     }
@@ -116,11 +121,14 @@ fn parse_direction(command: &str) -> Option<Direction> {
 }
 
 fn check_victory(grid: &[Vec<char>]) -> bool {
-    let mut star_count : u32 = 0;
+    let mut star_count: u32 = 0;
     for row in 0..grid.len() {
         for col in 0..grid[row].len() {
-            if grid[row][col] == '$' || grid[row][col] == '.'|| grid[row][col] == '+' {return false;}
-            else if grid[row][col] == '*' {star_count += 1;}
+            if grid[row][col] == '$' || grid[row][col] == '.' || grid[row][col] == '+' {
+                return false;
+            } else if grid[row][col] == '*' {
+                star_count += 1;
+            }
         }
     }
     star_count >= 1
@@ -140,8 +148,14 @@ fn main() {
     let levels: &[&[&str]] = &[
         &["######", "#    #", "# @$ #", "#  . #", "######"],
         &["########", "#  ##  #", "# @  $ #", "#  .   #", "########"],
-        &["##########", "##  ##   #", "#  #@  $ #", "#  #  .  #", "##########"],
-    ];      // nested slices  
+        &[
+            "##########",
+            "##  ##   #",
+            "#  #@  $ #",
+            "#  #  .  #",
+            "##########",
+        ],
+    ]; // nested slices  
 
     let grid = create_grid(levels[2]);
 
@@ -171,9 +185,8 @@ fn main() {
     println!("Moves: {}", game.moves);
     println!("Completed: {}", game.completed);
     println!("====================");
-    
-    loop {
 
+    loop {
         println!("moves before: {}", game.moves);
 
         render_grid(&game.grid);
@@ -191,7 +204,7 @@ fn main() {
         }
 
         let command = input.trim();
-        
+
         if command.to_ascii_lowercase() == "q" {
             println!("Goodbye!");
             break;
@@ -213,7 +226,7 @@ fn main() {
         println!("Total moves after: {}", game.moves);
 
         game.completed = check_victory(&game.grid);
-        
+
         if game.completed {
             render_grid(&game.grid);
             println!("Hooray you won the game, hell yeah in {} moves", game.moves);
