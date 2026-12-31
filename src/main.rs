@@ -134,6 +134,25 @@ fn check_victory(grid: &[Vec<char>]) -> bool {
     star_count >= 1
 }
 
+fn load_level(map: &[&str], level: u32) -> Option<Game> {
+    let grid = create_grid(map);
+    let player_pos = match find_player(&grid) {
+        Some(pos) => pos,
+        None => {
+            println!("Error: Player not found!");
+            return None;
+        }
+    };
+    let game = Game {
+        level,
+        moves: 0,
+        completed: false,
+        grid,
+        player_pos,
+    };
+    Some(game)
+}
+
 struct Game {
     level: u32,
     moves: u32,
@@ -145,6 +164,7 @@ struct Game {
 use std::io;
 
 fn main() {
+
     let levels: &[&[&str]] = &[
         &["######", "#    #", "# @$ #", "#  . #", "######"],
         &["########", "#  ##  #", "# @  $ #", "#  .   #", "########"],
@@ -155,24 +175,13 @@ fn main() {
             "#  #  .  #",
             "##########",
         ],
-    ]; // nested slices  
+    ]; // nested slices
 
-    let grid = create_grid(levels[2]);
+    let mut level_index: usize = 0;
 
-    let player_pos = match find_player(&grid) {
-        Some(pos) => pos,
-        None => {
-            println!("Error: Player not found!");
-            return;
-        }
-    };
-
-    let mut game = Game {
-        level: 1,
-        moves: 0,
-        completed: false,
-        grid,
-        player_pos,
+    let mut game = match load_level(levels[level_index], 1) {
+        Some(game) => game,
+        None => return,
     };
 
     let developer: &str = "Zed";
@@ -229,12 +238,18 @@ fn main() {
 
         if game.completed {
             render_grid(&game.grid);
-            println!("Hooray you won the game, hell yeah in {} moves", game.moves);
-            println!("Congratulations, {developer}");
             println!("LEVEL COMPLETE");
-            break;
+            level_index += 1;
+            if level_index >= levels.len() { 
+                println!("Hooray you won the game, hell yeah in {} moves", game.moves);
+                println!("Congratulations, {developer}");
+                return; 
+            }
+            game = match load_level(levels[level_index],(level_index + 1) as u32) {
+                Some(game) => game,
+                None => return,
+            };
         }
-
         println!("====================");
     }
 }
